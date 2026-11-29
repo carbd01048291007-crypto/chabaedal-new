@@ -721,3 +721,4 @@ p { margin: 0; }
 .trio-ico { width: 84px; height: 84px; border-radius: 18px; }
 .trio-ico svg { width: 66px; height: 66px; }
 .insure .insure-figure small { line-height: 1.6; margin-top: 14px; max-width: 30em; }
+.facts dd strong { white-space: nowrap; }
