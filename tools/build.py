@@ -9,6 +9,7 @@ src/ 폴더의 각 페이지 본문에 공통 틀(맨 위 메뉴, 바닥글, 오
 src/*.html 맨 첫 줄에는 아래처럼 페이지 정보를 적습니다.
 <!-- {"title": "...", "description": "...", "image": "images/....jpg", "solid": false} -->
 """
+import datetime
 import hashlib
 import json
 import re
@@ -42,6 +43,76 @@ def nav_html(current: str) -> str:
     return "\n".join(items)
 
 
+def business_jsonld() -> str:
+    """업체 정보 코드: 구글·네이버·AI가 회사 정보를 정확히 알아듣게 하는 코드 (첫 화면에만 넣음)"""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "AutomotiveBusiness",
+        "@id": SITE_URL + "#business",
+        "name": "차배달탁송",
+        "alternateName": "차배달탁송대리운전",
+        "description": "승용차부터 버스·대형 화물차·특장차까지 전국 차량 탁송, 대리운전, 일일기사. 24시간 접수 1666-5879",
+        "url": SITE_URL,
+        "image": SITE_URL + SHARE_IMAGE,
+        "logo": SITE_URL + "images/apple-touch-icon.png",
+        "telephone": "+82-1666-5879",
+        "priceRange": "20,000원~",
+        "taxID": "215-14-30549",
+        "founder": {"@type": "Person", "name": "서정연"},
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "대화동 산업용재유통상가 B동 210호",
+            "addressLocality": "대덕구",
+            "addressRegion": "대전광역시",
+            "addressCountry": "KR",
+        },
+        "areaServed": {"@type": "Country", "name": "대한민국"},
+        "openingHoursSpecification": [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "00:00",
+            "closes": "23:59",
+        }],
+        "contactPoint": [
+            {"@type": "ContactPoint", "telephone": "+82-1666-5879", "contactType": "customer service",
+             "areaServed": "KR", "availableLanguage": "Korean", "hoursAvailable": "Mo-Su 00:00-23:59"},
+            {"@type": "ContactPoint", "telephone": "+82-10-4829-1007", "contactType": "sales",
+             "areaServed": "KR", "availableLanguage": "Korean"},
+        ],
+        "sameAs": [
+            "https://www.youtube.com/@%ED%83%81%EC%86%A1",
+            "https://pf.kakao.com/_RxhTuxj",
+        ],
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "차배달탁송 서비스",
+            "itemListElement": [
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "승용차 탁송", "url": SITE_URL + "car.html"}},
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "대형·특장차 탁송", "url": SITE_URL + "heavy.html"}},
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "대리운전", "url": SITE_URL + "driver.html"}},
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "일일기사", "url": SITE_URL + "driver.html"}},
+            ],
+        },
+    }
+    return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False, indent=2) + "\n</script>"
+
+
+def write_sitemap(pages) -> None:
+    """사이트맵: 검색 사이트에 페이지 목록을 알려주는 파일 (sitemap.xml)"""
+    today = datetime.date.today().isoformat()
+    order = ["index.html", "car.html", "heavy.html", "driver.html", "price.html",
+             "cases.html", "about.html", "recruit.html", "contact.html", "privacy.html"]
+    names = sorted((p.name for p in pages), key=lambda n: order.index(n) if n in order else 99)
+    rows = []
+    for n in names:
+        loc = SITE_URL + ("" if n == "index.html" else n)
+        pr = "1.0" if n == "index.html" else ("0.3" if n == "privacy.html" else "0.8")
+        rows.append(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{today}</lastmod>\n    <priority>{pr}</priority>\n  </url>")
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n"
+    (ROOT / "sitemap.xml").write_text(xml, encoding="utf-8")
+    print("만듦: sitemap.xml")
+
+
 def build(page: Path) -> None:
     text = page.read_text(encoding="utf-8")
     m = re.match(r"\s*<!--\s*(\{.*?\})\s*-->\s*", text, re.S)
@@ -56,6 +127,7 @@ def build(page: Path) -> None:
         .replace("{{url}}", SITE_URL + ("" if page.name == "index.html" else page.name))
         .replace("{{header_attr}}", " data-solid" if meta.get("solid") else "")
         .replace("{{nav}}", nav_html(page.name))
+        .replace("{{jsonld}}", business_jsonld() if page.name == "index.html" else "")
         .replace("{{scripts}}", "".join(f'\n<script src="{s}"></script>' for s in meta.get("scripts", [])))
         .replace("{{body}}", body.rstrip() + "\n")
     )
@@ -70,5 +142,7 @@ def build(page: Path) -> None:
 
 
 if __name__ == "__main__":
-    for p in sorted(SRC.glob("*.html")):
+    pages = sorted(SRC.glob("*.html"))
+    for p in pages:
         build(p)
+    write_sitemap(pages)

@@ -10,3 +10,8 @@
 - 시트에 붙이는 프로그램: `tools/google-apps-script.gs`
 - 웹 앱으로 배포해서 받은 주소를 `js/contact.js` 맨 위 `SHEET_URL`에 적습니다.
 - 비워 두면 문자(010-2133-5879)로만 보냅니다.
+
+## 인터넷 주소(carbd.co.kr)로 옮길 때
+- `tools/build.py` 맨 위 `SITE_URL`을 `"https://carbd.co.kr/"`로 바꾸고 `python3 tools/build.py`를 실행합니다.
+- 대표 주소(canonical), 공유 미리보기 주소, 업체 정보 코드, 사이트맵(`sitemap.xml`)이 모두 새 주소로 바뀝니다.
+- 업체 정보 코드는 첫 화면(index.html)에만 들어갑니다. 사이트맵은 조립할 때마다 자동으로 다시 만들어집니다.
