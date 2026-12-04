@@ -31,6 +31,7 @@ MENU = [
     ("price.html", "요금"),
     ("cases.html", "진행사례"),
     ("recruit.html", "기사 모집"),
+    ("faq.html", "자주 묻는 질문"),
     ("contact.html", "문의하기"),
 ]
 
@@ -99,11 +100,25 @@ def business_jsonld() -> str:
     return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False, indent=2) + "\n</script>"
 
 
+def faq_jsonld(body: str) -> str:
+    """자주 묻는 질문 코드: 페이지의 질문·답을 읽어 검색 사이트·AI가 알아보는 형식으로 만듦"""
+    items = []
+    for q, a in re.findall(r'<summary>(.*?)</summary>\s*<div class="faq-a">(.*?)</div>', body, re.S):
+        text = re.sub(r"<a [^>]*>.*?</a>", "", a, flags=re.S)
+        text = re.sub(r"</li>\s*<li>", " ", text)
+        text = re.sub(r"<[^>]+>", " ", text)
+        text = re.sub(r"\s+", " ", text).strip()
+        items.append({"@type": "Question", "name": q.strip(),
+                      "acceptedAnswer": {"@type": "Answer", "text": text}})
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items}
+    return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False, indent=2) + "\n</script>"
+
+
 def write_sitemap(pages) -> None:
     """사이트맵: 검색 사이트에 페이지 목록을 알려주는 파일 (sitemap.xml)"""
     today = datetime.date.today().isoformat()
     order = ["index.html", "car.html", "heavy.html", "driver.html", "price.html",
-             "cases.html", "about.html", "recruit.html", "contact.html", "privacy.html"]
+             "cases.html", "about.html", "faq.html", "recruit.html", "contact.html", "privacy.html"]
     names = sorted((p.name for p in pages), key=lambda n: order.index(n) if n in order else 99)
     rows = []
     for n in names:
@@ -129,7 +144,8 @@ def build(page: Path) -> None:
         .replace("{{url}}", SITE_URL + ("" if page.name == "index.html" else page.name))
         .replace("{{header_attr}}", " data-solid" if meta.get("solid") else "")
         .replace("{{nav}}", nav_html(page.name))
-        .replace("{{jsonld}}", business_jsonld() if page.name == "index.html" else "")
+        .replace("{{jsonld}}", business_jsonld() if page.name == "index.html"
+                 else faq_jsonld(body) if page.name == "faq.html" else "")
         .replace("{{scripts}}", "".join(f'\n<script src="{s}"></script>' for s in meta.get("scripts", [])))
         .replace("{{body}}", body.rstrip() + "\n")
     )
