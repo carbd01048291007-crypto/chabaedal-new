@@ -76,6 +76,8 @@ def business_jsonld() -> str:
         "contactPoint": [
             {"@type": "ContactPoint", "telephone": "+82-1666-5879", "contactType": "customer service",
              "areaServed": "KR", "availableLanguage": "Korean", "hoursAvailable": "Mo-Su 00:00-23:59"},
+            {"@type": "ContactPoint", "telephone": "+82-1599-5242", "contactType": "대리운전 접수",
+             "areaServed": "KR", "availableLanguage": "Korean", "hoursAvailable": "Mo-Su 00:00-23:59"},
             {"@type": "ContactPoint", "telephone": "+82-10-4829-1007", "contactType": "sales",
              "areaServed": "KR", "availableLanguage": "Korean"},
         ],
