@@ -67,6 +67,46 @@ function done_() {
   return ContentService.createTextOutput('ok');
 }
 
+// ---------------------------------------------------------------
+// 홈페이지 "최근 문의 현황" 목록 (문의하기 페이지에서 불러감)
+// 날짜·서비스·출발/도착 지역(시·군 단위)·가린 이름·처리 상태만 내보냅니다.
+// 연락처, 상세 주소, 요청 사항은 내보내지 않습니다.
+// ---------------------------------------------------------------
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.mode !== 'list') return done_();
+  var values = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].getDataRange().getValues();
+  var items = [];
+  for (var i = values.length - 1; i >= 1 && items.length < 10; i--) {
+    var r = values[i];
+    var name = String(r[6] || '').trim();
+    if (!r[0] || !name || name.indexOf('시험') >= 0) continue;   // 빈 줄, 시험 문의는 빼기
+    var from = area_(r[2]), to = area_(r[3]);
+    if (!from && !to) continue;
+    items.push({
+      date: r[0] instanceof Date ? Utilities.formatDate(r[0], 'Asia/Seoul', 'yyyy-MM-dd') : String(r[0]).slice(0, 10),
+      service: String(r[1] || '').slice(0, 20),
+      from: from,
+      to: to,
+      name: name.charAt(0) + '**',
+      done: /완료|답변|배차|처리/.test(String(r[9] || ''))
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ items: items }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// "서울 서초동 123" → "서울", "대전광역시 대덕구" → "대전", "경기도 파주시 …" → "파주시"
+function area_(v) {
+  var s = String(v || '').replace(/[0-9\-]+/g, ' ').trim();
+  var t = s.split(/\s+/);
+  var a = t[0] || '';
+  a = a.replace(/(특별시|광역시|특별자치시)$/, '');                 // 대전광역시 → 대전
+  if (/(도|특별자치도)$/.test(a) && a.length > 1 && t[1]) a = t[1];   // 경기도 파주시 → 파주시
+  if (/(로|길)$/.test(a)) return '';   // 도로명 주소는 보여주지 않음
+  return a.slice(0, 8);
+}
+
 // 설치 확인용: Apps Script 화면에서 이 함수를 한 번 실행하면 권한 승인 창이 뜹니다
 function 시험하기() {
   doPost({ parameter: {

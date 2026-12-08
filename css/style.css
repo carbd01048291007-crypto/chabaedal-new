@@ -751,3 +751,30 @@ p { margin: 0; }
   .nav a { padding: 8px 7px; font-size: 14.5px; }
   .header-call { padding: 10px 16px; }
 }
+.faq-group { margin: 36px 0 14px; font-family: var(--font-display); font-size: 24px; color: var(--navy-deep); }
+.faq-group:first-child { margin-top: 0; }
+.faq-a ul { margin: 8px 0 0; padding-left: 1.2em; }
+.faq-a strong { color: var(--ink); }
+
+/* ---------- 최근 문의 현황 ---------- */
+.board-list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--navy-deep); }
+.board-list li {
+  display: grid; grid-template-columns: 6.5em minmax(0, 1fr) 9em 4em 6.5em; align-items: center; gap: 12px;
+  padding: 16px 4px; border-bottom: 1px solid var(--line); font-size: 16px;
+}
+.b-date { color: var(--ink-soft); font-size: 15px; }
+.b-route { font-weight: 800; color: var(--navy-deep); }
+.b-svc, .b-name { color: var(--ink-soft); }
+.b-state { justify-self: end; padding: 4px 12px; border-radius: 999px; background: var(--paper); color: var(--ink-soft); font-weight: 800; font-size: 14px; white-space: nowrap; }
+.b-state.is-done { background: #E3F3EA; color: var(--sign-dark); }
+@media (max-width: 720px) {
+  .board-list li { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "route state" "meta meta"; row-gap: 4px; }
+  .b-route { grid-area: route; }
+  .b-state { grid-area: state; }
+  .b-date, .b-svc, .b-name { grid-row: 2; font-size: 14px; }
+  .board-list li { display: flex; flex-wrap: wrap; column-gap: 10px; }
+  .b-route { flex: 1 1 60%; order: 1; }
+  .b-state { order: 2; margin-left: auto; }
+  .b-date { order: 3; } .b-svc { order: 4; } .b-name { order: 5; }
+  .b-date, .b-svc, .b-name { flex: 0 0 auto; }
+}
