@@ -17,6 +17,10 @@ from pathlib import Path
 
 # 홈페이지 인터넷 주소 (도메인을 연결하면 여기만 바꾸면 됩니다. 끝에 / 를 붙입니다)
 SITE_URL = "https://carbd.co.kr/"
+# 검색 사이트 소유 확인 코드 (첫 화면에만 들어감)
+VERIFY_META = [
+    '<meta name="naver-site-verification" content="f9bee062bcd7d4ef3f35fa09608c0f90f81c633f" />',
+]
 SHARE_IMAGE = "images/share.jpg"   # 카카오톡·문자 공유 미리보기 사진 (1200x630)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -182,6 +186,7 @@ def build(page: Path) -> None:
         .replace("{{url}}", SITE_URL + ("" if page.name == "index.html" else page.name))
         .replace("{{header_attr}}", " data-solid" if meta.get("solid") else "")
         .replace("{{nav}}", nav_html(page.name))
+        .replace("{{verify}}", "\n".join(VERIFY_META) if page.name == "index.html" else "")
         .replace("{{jsonld}}", business_jsonld() if page.name == "index.html"
                  else faq_jsonld(body) if page.name == "faq.html" else "")
         .replace("{{scripts}}", "".join(f'\n<script src="{s}"></script>' for s in meta.get("scripts", [])))
