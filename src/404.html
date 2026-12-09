@@ -1,0 +1,24 @@
+<!-- {"title": "페이지를 찾을 수 없습니다 | 차배달탁송", "description": "요청하신 페이지를 찾을 수 없습니다. 차배달탁송 24시간 1666-5879", "solid": true} -->
+  <section class="page-hero plain" aria-labelledby="page-title">
+    <div class="wrap">
+      <span class="hero-kicker">페이지 없음</span>
+      <h1 id="page-title">찾으시는 페이지가 없습니다</h1>
+      <p>주소가 바뀌었거나 없어진 페이지입니다. 아래 버튼으로 이동하시거나 1666-5879로 전화해 주세요.</p>
+      <div class="hero-actions">
+        <a class="btn btn-sign" href="./">처음 화면으로</a>
+        <a class="btn btn-white" href="contact.html">견적 문의하기</a>
+      </div>
+    </div>
+  </section>
+  <script>
+  // 옛 카페24 게시판 주소로 들어오면 알맞은 새 페이지로 보냄
+  (function () {
+    var p = decodeURIComponent(location.pathname), q = location.search;
+    var to = null;
+    if (/board_no=5\b/.test(q) || p.indexOf('/article/온라인예약') === 0) to = 'contact.html';
+    else if (/board_no=8\b/.test(q) || p.indexOf('/article/탁송현황') === 0) to = 'cases.html';
+    else if (p.indexOf('/board/') === 0 || p.indexOf('/article/') === 0) to = 'faq.html';
+    else if (p.indexOf('/shopinfo/') === 0) to = 'about.html';
+    if (to) location.replace(to);
+  })();
+  </script>

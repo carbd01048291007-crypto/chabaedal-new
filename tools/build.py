@@ -114,12 +114,50 @@ def faq_jsonld(body: str) -> str:
     return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False, indent=2) + "\n</script>"
 
 
+# 옛 카페24 홈페이지 주소 → 새 페이지 (carbd.co.kr을 연결한 뒤 옛 주소로 들어와도 새 페이지로 이동)
+REDIRECTS = {
+    "shopinfo/company.html": "about.html",
+    "shopinfo/send.html": "car.html",
+    "shopinfo/service.html": "driver.html",
+    "shopinfo/insu.html": "about.html",
+    "shopinfo/gisa.html": "recruit.html",
+    "board/gallery/list.html": "cases.html",
+    "board/index.html": "faq.html",
+}
+
+
+def write_redirects() -> None:
+    """옛 주소마다 새 페이지로 바로 넘겨주는 작은 페이지를 만듦"""
+    for old, new in REDIRECTS.items():
+        target = SITE_URL + new
+        html = f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>차배달탁송</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{target}">
+<meta http-equiv="refresh" content="0; url={target}">
+<script>location.replace({json.dumps(target)});</script>
+</head><body><p><a href="{target}">차배달탁송 새 페이지로 이동합니다</a></p></body></html>
+"""
+        f = ROOT / old
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(html, encoding="utf-8")
+    print("만듦: 옛 주소 연결", len(REDIRECTS), "개")
+
+
+def write_robots() -> None:
+    """검색 로봇 안내 파일 (carbd.co.kr 연결 후 효과가 있음)"""
+    txt = "User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n"
+    (ROOT / "robots.txt").write_text(txt, encoding="utf-8")
+    print("만듦: robots.txt")
+
+
 def write_sitemap(pages) -> None:
     """사이트맵: 검색 사이트에 페이지 목록을 알려주는 파일 (sitemap.xml)"""
     today = datetime.date.today().isoformat()
     order = ["index.html", "car.html", "heavy.html", "driver.html", "price.html",
              "cases.html", "about.html", "faq.html", "recruit.html", "contact.html", "privacy.html"]
-    names = sorted((p.name for p in pages), key=lambda n: order.index(n) if n in order else 99)
+    names = sorted((p.name for p in pages if p.name != "404.html"), key=lambda n: order.index(n) if n in order else 99)
     rows = []
     for n in names:
         loc = SITE_URL + ("" if n == "index.html" else n)
@@ -155,6 +193,9 @@ def build(page: Path) -> None:
         v = hashlib.md5(f.read_bytes()).hexdigest()[:8] if f.exists() else "0"
         return f'{m.group(1)}="{m.group(2)}?v={v}"'
     html = re.sub(r'(href|src)="((?:css|js)/[^"?]+)"', bust, html)
+    if page.name == "404.html":
+        # 없는 주소는 어느 깊이에서 열려도 디자인·사진을 불러오도록 기본 주소를 지정
+        html = html.replace("<head>", f'<head>\n<base href="{SITE_URL}">', 1)
     (ROOT / page.name).write_text(html, encoding="utf-8")
     print("만듦:", page.name)
 
@@ -164,3 +205,5 @@ if __name__ == "__main__":
     for p in pages:
         build(p)
     write_sitemap(pages)
+    write_redirects()
+    write_robots()
