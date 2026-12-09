@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://carbd01048291007-crypto.github.io/chabaedal-new/sitemap.xml
+Sitemap: https://carbd.co.kr/sitemap.xml

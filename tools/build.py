@@ -16,7 +16,7 @@ import re
 from pathlib import Path
 
 # 홈페이지 인터넷 주소 (도메인을 연결하면 여기만 바꾸면 됩니다. 끝에 / 를 붙입니다)
-SITE_URL = "https://carbd01048291007-crypto.github.io/chabaedal-new/"
+SITE_URL = "https://carbd.co.kr/"
 SHARE_IMAGE = "images/share.jpg"   # 카카오톡·문자 공유 미리보기 사진 (1200x630)
 
 ROOT = Path(__file__).resolve().parent.parent
