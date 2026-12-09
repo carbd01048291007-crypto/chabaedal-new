@@ -20,6 +20,7 @@ SITE_URL = "https://carbd.co.kr/"
 # 검색 사이트 소유 확인 코드 (첫 화면에만 들어감)
 VERIFY_META = [
     '<meta name="naver-site-verification" content="f9bee062bcd7d4ef3f35fa09608c0f90f81c633f" />',
+    '<meta name="google-site-verification" content="vkMYsgBJxBpbJi-aAqDKOglyRw3BR3xAOFf6o4mJWAw" />',
 ]
 SHARE_IMAGE = "images/share.jpg"   # 카카오톡·문자 공유 미리보기 사진 (1200x630)
 
