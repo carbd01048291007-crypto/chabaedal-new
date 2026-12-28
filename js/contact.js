@@ -108,6 +108,7 @@ var SMS_NUMBER = '01021335879';
       .then(function () {
         show('ok', '문의가 접수되었습니다. 확인 후 <strong>' + value('phone') + '</strong>로 연락드리겠습니다.' +
           '<br><a class="btn btn-outline" href="' + smsLink() + '">문자로도 보내기</a>');
+        document.dispatchEvent(new Event('ask-sent')); // 네이버 광고 문의 세기 (js/track.js)
         form.reset();
       })
       .catch(function () {

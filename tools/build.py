@@ -128,6 +128,7 @@ REDIRECTS = {
     "shopinfo/gisa.html": "recruit.html",
     "board/gallery/list.html": "cases.html",
     "board/index.html": "faq.html",
+    "board/온라인예약-견적문의/5/index.html": "contact.html",
 }
 
 
